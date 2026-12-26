@@ -29,34 +29,10 @@
         <h2 data-i18n="sec.sound">音</h2>
         <label><span data-i18n="keyMode">旋法</span> <select id="key-mode" autocomplete="off"></select></label>
         <label><span data-i18n="root">主音</span> <select id="key-root" autocomplete="off"></select></label>
-        <label>
-          <span data-i18n="register">音域</span>
-          <span class="range"><input id="register" type="range" min="1" max="5" step="1" /><output id="register-value"></output></span>
-        </label>
-        <label>
-          <span data-i18n="density">密度</span>
-          <span class="range"><input id="density" type="range" min="1" max="5" step="1" /><output id="density-value"></output></span>
-        </label>
-        <label>
-          <span data-i18n="reverbLevel">響き</span>
-          <span class="range"><input id="reverb" type="range" min="1" max="5" step="1" /><output id="reverb-value"></output></span>
-        </label>
-        <label>
-          <span data-i18n="sway">揺らぎ</span>
-          <span class="range"><input id="sway" type="range" min="1" max="5" step="1" /><output id="sway-value"></output></span>
-        </label>
-        <label>
-          <span data-i18n="tuning">調律</span>
-          <select id="tuning" autocomplete="off">
-            <option value="exact" data-i18n="tuning.exact">ぴったり</option>
-            <option value="loose" data-i18n="tuning.loose">少しずれ</option>
-            <option value="old" data-i18n="tuning.old">古いピアノ</option>
-          </select>
-        </label>
-        <label><span data-i18n="prepared">プリペアド・ピアノ</span> <input id="prepared" type="checkbox" autocomplete="off" /></label>
-        <p class="credit">
-          <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0)</a>
-        </p>
+        <!-- include: register -->
+        <!-- include: density -->
+        <!-- include: reverb -->
+        <!-- include: piano -->
       </section>
       <section data-section="performance">
         <h2 data-i18n="sec.performance">演奏</h2>
@@ -81,24 +57,8 @@
           <span class="range"><input id="tempo" type="range" min="80" max="200" step="4" value="132" /><output id="tempo-value"></output></span>
         </label>
       </section>
-      <section data-section="weather">
-        <h2 data-i18n="sec.weather">天気</h2>
-        <label><span data-i18n="useWeather">天気を使う</span> <input id="weather" type="checkbox" /></label>
-        <label><span data-i18n="place">場所</span> <select id="place"></select></label>
-        <p class="credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a></p>
-      </section>
-      <section data-section="drift">
-        <h2 data-i18n="sec.drift">変化</h2>
-        <label><span data-i18n="driftOn">ゆっくり変化させる</span> <input id="drift" type="checkbox" /></label>
-        <label>
-          <span data-i18n="driftSpeed">速さ</span>
-          <select id="drift-speed">
-            <option value="1">×1</option>
-            <option value="10">×10</option>
-            <option value="60">×60</option>
-          </select>
-        </label>
-      </section>
+      <!-- include: weather -->
+      <!-- include: drift -->
     </aside>
     <footer class="status-line">
       <span id="weather-status"></span>
