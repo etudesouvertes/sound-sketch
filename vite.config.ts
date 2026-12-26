@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 import { defineConfig, type Plugin } from "vite";
-import { OGP_PAGES, SITE_URL } from "./src/pages";
+import { OGP_PAGES, SITE_URL } from "./src/pages.ts";
 
 const page = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 
@@ -69,6 +69,28 @@ function ogp(): Plugin {
   };
 }
 
+// 開発サーバーで AudioWorklet（*-processor.ts）を読めるようにする。Tone.js が使う standardized-audio-context は、
+// worklet のファイルを取ってきて関数でくるんでから登録する。くるむ前に外へ出せるのは、ファイルの先頭に並んだ import 文だけで、
+// export は扱えない。Vite 8 の開発サーバーは、worklet の import 文のあいだにコメントを残し、最後に export {} を付けるので、
+// import 文を先頭にまとめ、export {} を外す。本番用のビルドでは worklet は 1 つの関数にまとまり、import も export もないので要らない
+function workletModulesForDev(): Plugin {
+  return {
+    name: "worklet-modules-for-dev",
+    apply: "serve",
+    enforce: "post",
+    transform(code, id) {
+      if (!/-processor\.ts\?.*worker_file/.test(id)) return;
+      const imports: string[] = [];
+      const body: string[] = [];
+      for (const line of code.replace(/^import\s+("[^"]*"|'[^']*')\s*\n\s*;/gm, "import $1;").split("\n")) {
+        if (/^import\s.*["'];?\s*$/.test(line)) imports.push(line);
+        else if (!/^export\s*\{\s*\};?\s*$/.test(line)) body.push(line);
+      }
+      return { code: [...imports, ...body].join("\n"), map: null };
+    },
+  };
+}
+
 export default defineConfig(({ command }) => ({
   // GitHub Pages では https://etudesouvertes.github.io/sound-sketch/ で公開する
   base: command === "build" ? "/sound-sketch/" : "/",
@@ -78,6 +100,7 @@ export default defineConfig(({ command }) => ({
     cloudflareAnalytics(),
     stripUnpublished(),
     ogp(),
+    workletModulesForDev(),
     basicSsl({ name: "sound-sketch-dev", domains: ["localhost", ...(process.env.LAN_HOST ? [process.env.LAN_HOST] : [])] }),
   ],
   // QR コード（src/qr.ts）: 開発サーバーを localhost で開いたときに、スマホで開ける LAN のアドレスにする。
