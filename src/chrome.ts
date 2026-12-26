@@ -100,7 +100,9 @@ export function setupChrome() {
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") setOpen(false);
     const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
-    if (!typing && !e.repeat && (e.key === "h" || e.key === "H")) {
+    // Cmd+H（Mac でウィンドウを隠す）などのショートカットでは切り替えない
+    const shortcut = e.metaKey || e.ctrlKey || e.altKey;
+    if (!typing && !shortcut && !e.repeat && (e.key === "h" || e.key === "H")) {
       setHidden(!document.body.classList.contains("chrome-hidden"));
     }
   });

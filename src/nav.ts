@@ -145,11 +145,21 @@ export function setupNav() {
   syncNavQuery();
 }
 
-// ナビのリンクに今のクエリ (?scale=…&root=…) を付け、ページを移っても設定を引き継ぐ
+// ページを移っても引き継ぐ設定（scales.ts・levels.ts・weather.ts が URL に書くもの）。
+// ページ専用のもの（Radio の楽譜 score・part、Sonata の seed・composer・continuous・shuffle、録音モードの record など）は渡さない
+const SHARED_PARAMS = ["scale", "root", "register", "tape-register", "solo-register", "density", "reverb", "sway", "place"];
+
+// ナビのリンクに今の設定のクエリ (?scale=…&root=…) を付け、ページを移っても設定を引き継ぐ
 export function syncNavQuery() {
+  const current = new URLSearchParams(location.search);
+  const shared = new URLSearchParams();
+  for (const key of SHARED_PARAMS) {
+    const value = current.get(key);
+    if (value !== null) shared.set(key, value);
+  }
   for (const a of document.querySelectorAll<HTMLAnchorElement>(".nav a, .nav-panel a")) {
     const url = new URL(a.href);
-    url.search = location.search;
+    url.search = shared.toString();
     a.href = url.toString();
   }
 }

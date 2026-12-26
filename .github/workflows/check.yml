@@ -1,0 +1,26 @@
+# PR ごとに、型チェックと本番用ビルドが通るかを確かめる（公開は deploy.yml が main への push で行う）
+name: Check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # npm run build は tsc（型チェック）と vite build を続けて走らせる
+      - run: npm run build
