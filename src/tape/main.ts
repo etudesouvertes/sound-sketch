@@ -1254,7 +1254,8 @@ window.addEventListener("keydown", (e) => {
     shiftDown = true;
     applyLoop();
   }
-  if (typing(e.target) || e.repeat) return;
+  // Cmd / Ctrl / Alt を押しながらのキーは、ブラウザのショートカット（Cmd+F の検索、Cmd+T の新しいタブなど）なので、ページでは使わない
+  if (typing(e.target) || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.code === "Space") {
     e.preventDefault();
     toggle("hold");
