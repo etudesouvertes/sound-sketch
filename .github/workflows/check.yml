@@ -24,3 +24,4 @@ jobs:
       - run: npm ci
       # npm run build は tsc（型チェック）と vite build を続けて走らせる
       - run: npm run build
+      - run: npm test
