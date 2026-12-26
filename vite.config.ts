@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 import { defineConfig, type Plugin } from "vite";
@@ -32,6 +33,36 @@ function stripUnpublished(): Plugin {
     name: "strip-unpublished",
     apply: "build",
     transformIndexHtml: (html) => html.replace(/[ \t]*<!-- unpublished -->[\s\S]*?<!-- \/unpublished -->\n?/g, ""),
+  };
+}
+
+// ページの HTML の <!-- include: 名前 --> を、src/partials/名前.html の中身に置き換える（その行の字下げをそろえる）。
+// 設定パネルの天気・変化・スケールなど、いくつものページで同じ部品を 1 か所に書くため。開発サーバーでもビルドでも働き、
+// 部品を書き換えると開発サーバーのページを読み直す
+const PARTIALS_DIR = fileURLToPath(new URL("./src/partials/", import.meta.url));
+
+function includePartials(): Plugin {
+  return {
+    name: "include-partials",
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html, ctx) =>
+        html.replace(/^([ \t]*)<!-- include: ([\w-]+) -->$/gm, (_line, indent: string, name: string) => {
+          const file = `${PARTIALS_DIR}${name}.html`;
+          if (!existsSync(file)) throw new Error(`${ctx.filename}: no partial src/partials/${name}.html`);
+          return readFileSync(file, "utf8")
+            .replace(/\n$/, "")
+            .split("\n")
+            .map((line) => (line ? indent + line : line))
+            .join("\n");
+        }),
+    },
+    configureServer(server) {
+      server.watcher.add(PARTIALS_DIR);
+      server.watcher.on("change", (file) => {
+        if (file.startsWith(PARTIALS_DIR)) server.ws.send({ type: "full-reload" });
+      });
+    },
   };
 }
 
@@ -97,6 +128,7 @@ export default defineConfig(({ command }) => ({
   // 開発サーバーは https にする（自己署名の証明書）。AudioWorklet・マイク・端末の傾きなどは、安全な接続でしか使えないため、
   // LAN の URL でスマホから開いても使えるようにする。はじめて開くときは、ブラウザの警告を進める
   plugins: [
+    includePartials(),
     cloudflareAnalytics(),
     stripUnpublished(),
     ogp(),
