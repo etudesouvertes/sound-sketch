@@ -1,5 +1,4 @@
 import * as Tone from "tone";
-import { t } from "../i18n";
 import { pitchIndexAt, type Scale, SCALES } from "../scales";
 import {
   AEOLIAN,
