@@ -71,7 +71,8 @@ export function setupChrome() {
     }, HIDE_AFTER_MS);
   }
 
-  toggle.addEventListener("click", () => setOpen(panel.hidden));
+  // hidden は true・false のほかに "until-found"（隠れている）もとりうるので、false でなければ隠れているとみなして開く
+  toggle.addEventListener("click", () => setOpen(panel.hidden !== false));
   document.querySelector("#settings-close")!.addEventListener("click", () => setOpen(false));
   show.addEventListener("click", () => setHidden(false));
 

@@ -701,7 +701,7 @@ export function sonataPage(config: PageConfig) {
     if (changed) switchSonata(next);
     request(i, changed || !active());
   }
-  composerEl.addEventListener("click", () => setComposersOpen(composersEl.hidden));
+  composerEl.addEventListener("click", () => setComposersOpen(composersEl.hidden !== false));
   // 閉じるためのクリックは、キャンバスに届けない（演奏が始まったり、音が加わったりしないように）
   document.addEventListener(
     "pointerdown",

@@ -114,7 +114,7 @@ function setupGroup(group: NavGroup, current: string): HTMLButtonElement {
     button.setAttribute("aria-expanded", String(open));
   };
   panel.addEventListener("nav-close", () => setOpen(false));
-  button.addEventListener("click", () => setOpen(panel.hidden));
+  button.addEventListener("click", () => setOpen(panel.hidden !== false));
   // 閉じるためのクリックは、キャンバスに届けない（演奏が始まったり、音が加わったりしないように）
   document.addEventListener(
     "pointerdown",
